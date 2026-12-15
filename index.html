@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Forever Yours — The Eternal Proposal Rose</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Three.js with automatic fallback -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #060205;
+            font-family: 'Inter', 'Noto Sans', sans-serif;
+            color: #f8fafc;
+            touch-action: none;
+        }
+
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+        }
+
+        canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            outline: none;
+        }
+
+        .font-serif-display {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+
+        .font-script {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        .glass-panel {
+            background: rgba(18, 8, 15, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 220, 230, 0.14);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+        }
+
+        .glass-pill {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .glass-pill:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 180, 200, 0.35);
+        }
+
+        .glass-pill:active {
+            transform: scale(0.96);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+            height: 24px;
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 5px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fb7185;
+            margin-top: -6.5px;
+            box-shadow: 0 0 12px rgba(244, 63, 94, 0.9);
+            border: 2px solid #fff;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(244, 63, 94, 0.45);
+            border-radius: 8px;
+        }
+
+        .vignette-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+            background: radial-gradient(circle at 50% 45%, rgba(0,0,0,0) 45%, rgba(4, 1, 3, 0.72) 100%);
+        }
+
+        .ui-layer {
+            transition: opacity 0.35s ease;
+        }
+        .ui-hidden {
+            opacity: 0;
+            pointer-events: none !important;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(244, 63, 94, 0.3), inset 0 0 15px rgba(244, 63, 94, 0.1); }
+            50% { box-shadow: 0 0 36px rgba(244, 63, 94, 0.65), inset 0 0 25px rgba(244, 63, 94, 0.2); }
+        }
+        .glow-active {
+            animation: pulseGlow 3.2s infinite ease-in-out;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.18); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.12); }
+        }
+        .animate-heartbeat {
+            animation: heartbeat 2.4s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 3D WebGL Canvas Container -->
+    <div id="canvas-container"></div>
+
+    <!-- Subtle Atmospheric Vignette -->
+    <div class="vignette-overlay"></div>
+
+    <!-- WebGL Status Fallback Banner -->
+    <div id="webgl-status" class="fixed inset-0 z-10 flex items-center justify-center pointer-events-none text-rose-200/70 text-sm">
+        Blooming your eternal rose...
+    </div>
+
+    <!-- Top-Right Action Bar -->
+    <div class="fixed top-3 right-3 sm:top-5 sm:right-5 z-30 flex items-center gap-2">
+        <button id="proposal-btn" title="Open Love Letter & Proposal" class="bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full text-xs font-semibold shadow-lg shadow-rose-950/80 border border-rose-300/30 flex items-center gap-1.5 transition active:scale-95">
+            <i data-lucide="heart" class="w-4 h-4 fill-white animate-heartbeat"></i>
+            <span>For You</span>
+        </button>
+        <button id="toggle-audio-btn" title="Toggle Romantic Melody" class="glass-panel p-2.5 rounded-full text-rose-200 hover:text-white transition flex items-center justify-center active:scale-95">
+            <i data-lucide="volume-x" id="audio-icon" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+        </button>
+        <button id="toggle-ui-btn" title="Hide / Show Controls" class="glass-panel p-2.5 sm:px-3.5 sm:py-2.5 rounded-full text-xs font-medium text-rose-100 hover:text-white transition flex items-center gap-1.5 active:scale-95">
+            <i data-lucide="eye-off" id="ui-eye-icon" class="w-4 h-4"></i>
+            <span id="ui-eye-text" class="hidden md:inline">Zen</span>
+        </button>
+    </div>
+
+    <!-- Main UI Overlay -->
+    <div id="main-ui" class="ui-layer fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-3 sm:p-6">
+        
+        <!-- Top Header & Search Bar -->
+        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-2.5 sm:gap-4 pr-36 sm:pr-48">
+            <div class="pointer-events-auto max-w-md">
+                <div class="inline-flex items-center gap-2 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full glass-panel text-[10px] sm:text-[11px] uppercase tracking-widest text-rose-300 mb-1 sm:mb-2">
+                    <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-rose-400 animate-ping"></span>
+                    <span id="lang-count-badge">118 Ways to Say I Love You</span>
+                </div>
+                <h1 class="font-serif-display text-xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white drop-shadow-md leading-tight">
+                    A Rose That Never Fades
+                </h1>
+                <p class="hidden sm:block text-xs sm:text-sm text-rose-100/75 mt-1 leading-relaxed">
+                    Every petal whispers <span class="italic text-rose-200">"I love you"</span> in its own tongue. Hover or touch a petal to hear it, or open <span class="text-rose-300 font-medium">For You</span>.
+                </p>
+            </div>
+
+            <!-- Search & Randomizer Box -->
+            <div class="pointer-events-auto relative w-full sm:w-72 lg:w-80">
+                <div class="glass-panel rounded-2xl p-1.5 sm:p-2 flex items-center gap-2">
+                    <i data-lucide="search" class="w-4 h-4 text-rose-300 ml-2 shrink-0"></i>
+                    <input 
+                        type="text" 
+                        id="search-input" 
+                        placeholder="Find a language..." 
+                        class="bg-transparent border-none outline-none text-xs sm:text-sm text-white placeholder-rose-200/40 w-full py-1"
+                        autocomplete="off"
+                    >
+                    <button 
+                        id="random-lang-btn" 
+                        title="Random Language"
+                        class="bg-rose-600/90 hover:bg-rose-500 text-white px-2.5 py-1.5 sm:p-2 rounded-xl transition shrink-0 shadow-md flex items-center gap-1 text-xs font-medium active:scale-95"
+                    >
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+                        <span class="hidden sm:inline">Random</span>
+                    </button>
+                </div>
+
+                <!-- Search Results Dropdown -->
+                <div id="search-results" class="hidden glass-panel rounded-2xl mt-1.5 max-h-52 sm:max-h-60 overflow-y-auto custom-scrollbar divide-y divide-white/10"></div>
+            </div>
+        </div>
+
+        <!-- Selected Language Spotlight Card -->
+        <div id="spotlight-card" class="self-center my-auto w-full max-w-xs sm:max-w-md transition-opacity duration-300 opacity-0 pointer-events-none px-2">
+            <div class="glass-panel glow-active rounded-3xl px-5 py-4 sm:px-8 sm:py-6 text-center relative border border-rose-300/30">
+                <button id="close-spotlight-btn" class="absolute top-2.5 right-2.5 text-white/60 hover:text-white p-1.5 rounded-full hover:bg-white/10 transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+                
+                <div class="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-rose-300 font-semibold mb-0.5" id="card-region">
+                    Global Romance
+                </div>
+                <h2 class="text-base sm:text-xl font-semibold text-white/95 mb-1.5 sm:mb-2" id="card-lang-name">
+                    French
+                </h2>
+                
+                <div class="my-2 sm:my-3 py-2 px-3 sm:px-4 rounded-2xl bg-white/5 border border-white/10">
+                    <div class="font-serif-display text-2xl sm:text-4xl font-bold text-white tracking-wide drop-shadow break-words" id="card-native">
+                        Je t'aime
+                    </div>
+                </div>
+                
+                <div class="text-xs sm:text-sm text-rose-200/90 italic mb-3 sm:mb-4" id="card-translit">
+                    "Zhuh tem"
+                </div>
+
+                <div class="flex items-center justify-center gap-2">
+                    <button id="copy-btn" class="glass-pill px-4 py-2 rounded-full text-xs font-medium text-white flex items-center gap-2">
+                        <i data-lucide="copy" class="w-3.5 h-3.5 text-rose-300"></i>
+                        <span id="copy-btn-text">Copy Phrase</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hover Tooltip -->
+        <div id="hover-tooltip" class="fixed z-40 pointer-events-none hidden glass-panel px-3.5 py-2 rounded-xl text-left border border-rose-300/25">
+            <div class="text-[10px] uppercase tracking-wider text-rose-300 font-semibold" id="tooltip-lang">Language</div>
+            <div class="text-sm font-bold text-white" id="tooltip-native">Phrase</div>
+            <div class="text-[11px] text-rose-100/75 italic" id="tooltip-translit">Transliteration</div>
+        </div>
+
+        <!-- Bottom Control Dock -->
+        <div class="pointer-events-auto self-center w-full max-w-3xl">
+            <div class="glass-panel rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-4">
+                
+                <!-- Bloom / Unfurl Control -->
+                <div class="flex items-center gap-2.5 w-full sm:w-auto flex-1">
+                    <button id="bloom-toggle-btn" title="Animate Bloom / Bud" class="glass-pill p-2 rounded-xl text-rose-200 hover:text-white shrink-0">
+                        <i data-lucide="flower-2" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    </button>
+                    <div class="flex flex-col flex-1">
+                        <div class="flex justify-between text-[11px] sm:text-xs mb-0.5">
+                            <span class="text-rose-100/85 font-medium">Petal Bloom</span>
+                            <span id="bloom-percent" class="text-rose-300 font-semibold tabular-nums">90%</span>
+                        </div>
+                        <input type="range" id="bloom-slider" min="5" max="100" value="90" class="w-full">
+                    </div>
+                </div>
+
+                <div class="hidden sm:block w-px h-8 bg-white/10"></div>
+
+                <!-- Color Theme & Orbit Controls -->
+                <div class="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
+                    <div class="hidden sm:block w-px h-8 bg-white/10"></div>
+
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <button id="auto-rotate-btn" class="glass-pill px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-[11px] sm:text-xs font-medium text-rose-100 flex items-center gap-1.5">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-rose-300"></i>
+                            <span>Orbit</span>
+                        </button>
+                        <button id="reset-cam-btn" title="Center Rose" class="glass-pill p-1.5 sm:p-2 rounded-xl text-rose-200 hover:text-white">
+                            <i data-lucide="compass" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Romantic Proposal Modal -->
+    <div id="proposal-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-md transition-opacity duration-300">
+        <div class="glass-panel glow-active rounded-3xl max-w-md w-full p-6 sm:p-8 text-center relative border border-rose-300/35">
+            <button id="close-proposal-btn" class="absolute top-4 right-4 text-white/60 hover:text-white p-1.5 rounded-full hover:bg-white/10 transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-rose-500/20 border border-rose-400/40 mb-3">
+                <i data-lucide="heart" class="w-6 h-6 text-rose-400 fill-rose-400 animate-heartbeat"></i>
+            </div>
+
+            <div class="font-script text-3xl sm:text-4xl text-rose-300 mb-1">
+                My Dearest Niru,
+            </div>
+
+            <p class="text-xs sm:text-sm text-rose-100/85 leading-relaxed mb-6">
+                Even if I learned to say <span class="text-rose-300 font-semibold">"I love you"</span> in all 118 languages blooming on these petals, it still wouldn't be enough to express what you mean to me. Like this eternal rose, my love for you will never fade.
+            </p>
+
+            <div id="proposal-actions" class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button id="say-yes-btn" class="w-full sm:w-auto bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-semibold px-7 py-3 rounded-full shadow-lg shadow-rose-900/60 transition transform active:scale-95 flex items-center justify-center gap-2 text-sm">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>Yes!</span>
+                </button>
+                <button id="admire-rose-btn" class="w-full sm:w-auto glass-pill text-rose-100 font-medium px-6 py-3 rounded-full text-sm">
+                    Admire Our Rose
+                </button>
+            </div>
+
+            <div id="proposal-celebration" class="hidden mt-2 py-3 px-4 rounded-2xl bg-rose-500/15 border border-rose-400/30">
+                <div class="font-script text-3xl text-rose-300">Forever & Always</div>
+                <p class="text-xs sm:text-sm text-white/90 mt-1">
+                    You just made me the happiest person in the universe!
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * 1. MULTILINGUAL DATASET: "I LOVE YOU" IN 118 WORLD LANGUAGES
+         */
+        const LOVE_LANGUAGES = [
+            { lang: "English", native: "I love you", translit: "Eye luv yoo", region: "Global / Germanic" },
+            { lang: "Spanish", native: "Te amo / Te quiero", translit: "Teh ah-moh / Teh kyeh-roh", region: "Romance" },
+            { lang: "French", native: "Je t'aime", translit: "Zhuh tem", region: "Romance" },
+            { lang: "German", native: "Ich liebe dich", translit: "Ikh lee-buh dikh", region: "Germanic" },
+            { lang: "Mandarin Chinese", native: "我爱你", translit: "Wǒ ài nǐ", region: "Sino-Tibetan" },
+            { lang: "Cantonese", native: "我愛你", translit: "Ngóh oi néih", region: "Sino-Tibetan" },
+            { lang: "Hindi", native: "मैं तुमसे प्यार करता हूँ", translit: "Main tumse pyaar karta hoon", region: "Indo-Aryan" },
+            { lang: "Arabic", native: "أحبك", translit: "Uhibbuka / Uhibbuki", region: "Semitic" },
+            { lang: "Japanese", native: "愛してる", translit: "Aishiteru", region: "Japonic" },
+            { lang: "Korean", native: "사랑해", translit: "Saranghae", region: "Koreanic" },
+            { lang: "Russian", native: "Я тебя люблю", translit: "Ya tebya lyublyu", region: "Slavic" },
+            { lang: "Portuguese", native: "Eu te amo", translit: "Eh-oo teh ah-moh", region: "Romance" },
+            { lang: "Italian", native: "Ti amo", translit: "Tee ah-moh", region: "Romance" },
+            { lang: "Bengali", native: "আমি তোমায় ভালোবাসি", translit: "Ami tomay bhalobashi", region: "Indo-Aryan" },
+            { lang: "Tamil", native: "நான் உன்னை காதலிக்கிறேன்", translit: "Naan unnai kaadhalikkiren", region: "Dravidian" },
+            { lang: "Telugu", native: "నేను నిన్ను ప్రేమిస్తున్నాను", translit: "Nenu ninnu premistunnanu", region: "Dravidian" },
+            { lang: "Kannada", native: "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ", translit: "Naanu ninnannu preetisuttene", region: "Dravidian" },
+            { lang: "Malayalam", native: "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു", translit: "Njan ninne snehikkunnu", region: "Dravidian" },
+            { lang: "Marathi", native: "मी तुझ्यावर प्रेम करतो", translit: "Mi tujhyavar prem karto", region: "Indo-Aryan" },
+            { lang: "Gujarati", native: "હું તને પ્રેમ કરું છું", translit: "Hu tane prem karu chu", region: "Indo-Aryan" },
+            { lang: "Punjabi", native: "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ", translit: "Main tainu pyaar karda haan", region: "Indo-Aryan" },
+            { lang: "Urdu", native: "میں تم سے پیار کرتا ہوں", translit: "Main tum se pyaar karta hoon", region: "Indo-Aryan" },
+            { lang: "Odia", native: "ମୁଁ ତୁମକୁ ଭଲ ପାଏ", translit: "Mu tumaku bhala pae", region: "Indo-Aryan" },
+            { lang: "Assamese", native: "মই তোমাক ভাল পাওঁ", translit: "Moi tomak bhal pao", region: "Indo-Aryan" },
+            { lang: "Konkani", native: "हांव तुजेर मोग करतां", translit: "Hanv tujer mog kartam", region: "Indo-Aryan" },
+            { lang: "Sanskrit", native: "अहं त्वां स्निह्यामि", translit: "Aham tvām snihyāmi", region: "Classical Indo-Aryan" },
+            { lang: "Nepali", native: "म तिमीलाई माया गर्छु", translit: "Ma timilai maya garchu", region: "Indo-Aryan" },
+            { lang: "Sinhala", native: "මම ඔයාට ආදරෙයි", translit: "Mama oyata adarei", region: "Indo-Aryan" },
+            { lang: "Turkish", native: "Seni seviyorum", translit: "Seh-nee seh-vee-yoh-room", region: "Turkic" },
+            { lang: "Vietnamese", native: "Anh yêu em", translit: "Ahn yew em", region: "Austroasiatic" },
+            { lang: "Thai", native: "ฉันรักคุณ", translit: "Chǎn rák khun", region: "Kra-Dai" },
+            { lang: "Indonesian", native: "Aku cinta kamu", translit: "Ah-koo chin-tah kah-moo", region: "Austronesian" },
+            { lang: "Malay", native: "Saya cintakan awak", translit: "Sah-yah chin-tah-kan ah-wahk", region: "Austronesian" },
+            { lang: "Tagalog (Filipino)", native: "Mahal kita", translit: "Mah-hahl kee-tah", region: "Austronesian" },
+            { lang: "Cebuano", native: "Gihigugma tika", translit: "Gee-hee-goog-mah tee-kah", region: "Austronesian" },
+            { lang: "Javanese", native: "Aku tresna marang sliramu", translit: "Ah-koo tres-noh mah-rang slee-rah-moo", region: "Austronesian" },
+            { lang: "Dutch", native: "Ik hou van jou", translit: "Ik how vahn yow", region: "Germanic" },
+            { lang: "Swedish", native: "Jag älskar dig", translit: "Yah el-skar day", region: "North Germanic" },
+            { lang: "Norwegian", native: "Jeg elsker deg", translit: "Yay el-sker day", region: "North Germanic" },
+            { lang: "Danish", native: "Jeg elsker dig", translit: "Yai el-sker dai", region: "North Germanic" },
+            { lang: "Finnish", native: "Minä rakastan sinua", translit: "Mee-nah rah-kahs-tahn see-noo-ah", region: "Uralic" },
+            { lang: "Polish", native: "Kocham cię", translit: "Koh-hahm chyeh", region: "Slavic" },
+            { lang: "Czech", native: "Miluji tě", translit: "Mee-loo-yee tyeh", region: "Slavic" },
+            { lang: "Slovak", native: "Ľúbim ťa", translit: "Lyoo-beem tya", region: "Slavic" },
+            { lang: "Hungarian", native: "Szeretlek", translit: "Seh-ret-lek", region: "Uralic" },
+            { lang: "Greek", native: "Σ' αγαπώ", translit: "S'agapó", region: "Hellenic" },
+            { lang: "Hebrew", native: "אני אוהב אותך", translit: "Ani ohev otach", region: "Semitic" },
+            { lang: "Persian (Farsi)", native: "دوستت دارم", translit: "Dooset daram", region: "Iranian" },
+            { lang: "Pashto", native: "زه تا سره مینه لرم", translit: "Za ta sara meena laram", region: "Iranian" },
+            { lang: "Kurdish", native: "Ez ji te hez dikim", translit: "Ez zhee teh hez dee-kim", region: "Iranian" },
+            { lang: "Ukrainian", native: "Я тебе кохаю", translit: "Ya tebe kokhayu", region: "Slavic" },
+            { lang: "Belarusian", native: "Я цябе кахаю", translit: "Ya tsyabe kakhayu", region: "Slavic" },
+            { lang: "Romanian", native: "Te iubesc", translit: "Teh yoo-besk", region: "Romance" },
+            { lang: "Bulgarian", native: "Обичам те", translit: "Obicham te", region: "Slavic" },
+            { lang: "Croatian", native: "Volim te", translit: "Voh-leem teh", region: "Slavic" },
+            { lang: "Serbian", native: "Волим те", translit: "Volim te", region: "Slavic" },
+            { lang: "Bosnian", native: "Volim te", translit: "Voh-leem teh", region: "Slavic" },
+            { lang: "Slovenian", native: "Ljubim te", translit: "Lyoo-beem teh", region: "Slavic" },
+            { lang: "Macedonian", native: "Те сакам", translit: "Te sakam", region: "Slavic" },
+            { lang: "Albanian", native: "Të dua", translit: "Tuh doo-ah", region: "Albanian" },
+            { lang: "Estonian", native: "Ma armastan sind", translit: "Mah ahr-mahs-tahn sind", region: "Uralic" },
+            { lang: "Latvian", native: "Es tevi mīlu", translit: "Es teh-vee mee-loo", region: "Baltic" },
+            { lang: "Lithuanian", native: "Aš tave myliu", translit: "Ash tah-veh mee-lyoo", region: "Baltic" },
+            { lang: "Icelandic", native: "Ég elska þig", translit: "Yehg el-skah thig", region: "North Germanic" },
+            { lang: "Irish", native: "Grá agam duit", translit: "Graw ah-gum ditch", region: "Celtic" },
+            { lang: "Welsh", native: "Rwy'n dy garu di", translit: "Rooin duh gah-ree dee", region: "Celtic" },
+            { lang: "Scottish Gaelic", native: "Tha gaol agam ort", translit: "Ha gool ah-kum orst", region: "Celtic" },
+            { lang: "Breton", native: "Da garout a ran", translit: "Dah gah-root ah rahn", region: "Celtic" },
+            { lang: "Basque", native: "Maite zaitut", translit: "My-teh zai-toot", region: "Language Isolate" },
+            { lang: "Catalan", native: "T'estimo", translit: "Tes-tee-moh", region: "Romance" },
+            { lang: "Galician", native: "Quérote", translit: "Keh-roh-teh", region: "Romance" },
+            { lang: "Maltese", native: "Inħobbok", translit: "In-hob-bok", region: "Semitic" },
+            { lang: "Luxembourgish", native: "Ech hunn dech gär", translit: "Ekh hun dekh gair", region: "Germanic" },
+            { lang: "Georgian", native: "მიყვარხარ", translit: "Miqvarkhar", region: "Kartvelian" },
+            { lang: "Armenian", native: "Ես քեզ սիրում եմ", translit: "Yes kez sirum em", region: "Indo-European" },
+            { lang: "Azerbaijani", native: "Mən səni sevirəm", translit: "Man sani seviram", region: "Turkic" },
+            { lang: "Kazakh", native: "Мен сені жақсы көремін", translit: "Men seni jaqsı köremin", region: "Turkic" },
+            { lang: "Uzbek", native: "Men seni sevaman", translit: "Men seh-nee seh-vah-mahn", region: "Turkic" },
+            { lang: "Kyrgyz", native: "Мен сени сүйөм", translit: "Men seni süyöm", region: "Turkic" },
+            { lang: "Turkmen", native: "Men seni söýýärin", translit: "Men seh-nee soy-yah-rin", region: "Turkic" },
+            { lang: "Mongolian", native: "Би чамд хайртай", translit: "Bi chamd khairtai", region: "Mongolic" },
+            { lang: "Tibetan", native: "ང་ཁྱེད་རང་ལ་དགའ་པོ་ཡོད", translit: "Nga khyed-rang-la ga-po yö", region: "Sino-Tibetan" },
+            { lang: "Burmese", native: "မင်းကိုချစ်တယ်", translit: "Min ko chit tal", region: "Sino-Tibetan" },
+            { lang: "Khmer", native: "បងស្រលាញ់អូន", translit: "Bong srolanh oun", region: "Austroasiatic" },
+            { lang: "Lao", native: "ຂ້ອຍຮັກເຈົ້າ", translit: "Khony hak chao", region: "Kra-Dai" },
+            { lang: "Swahili", native: "Nakupenda", translit: "Nah-koo-pen-dah", region: "Bantu" },
+            { lang: "Amharic", native: "እወድሃለሁ", translit: "Ewedihalehu", region: "Semitic" },
+            { lang: "Yoruba", native: "Mo nifẹ rẹ", translit: "Moh nee-feh reh", region: "Niger-Congo" },
+            { lang: "Igbo", native: "A hụrụ m gị n'anya", translit: "Ah hoo-roo m gee nah-nyah", region: "Niger-Congo" },
+            { lang: "Hausa", native: "Ina son ki", translit: "Ee-nah sohn kee", region: "Afroasiatic" },
+            { lang: "Zulu", native: "Ngiyakuthanda", translit: "Ngee-yah-koo-tahn-dah", region: "Bantu" },
+            { lang: "Xhosa", native: "Ndiyakuthanda", translit: "Ndee-yah-koo-tahn-dah", region: "Bantu" },
+            { lang: "Afrikaans", native: "Ek het jou lief", translit: "Ek het yoh leef", region: "Germanic" },
+            { lang: "Somali", native: "Waan ku jeclahay", translit: "Wahn koo jeh-lah-hai", region: "Cushitic" },
+            { lang: "Malagasy", native: "Tiako ianao", translit: "Tee-ah-koo ee-ah-now", region: "Austronesian" },
+            { lang: "Shona", native: "Ndinokuda", translit: "Ndee-noh-koo-dah", region: "Bantu" },
+            { lang: "Kinyarwanda", native: "Ndagukunda", translit: "Ndah-goo-koon-dah", region: "Bantu" },
+            { lang: "Twi (Akan)", native: "Me dɔ wo", translit: "Meh daw woh", region: "Niger-Congo" },
+            { lang: "Wolof", native: "Nob naa la", translit: "Nohb nah lah", region: "Niger-Congo" },
+            { lang: "Māori", native: "Aroha ahau ki a koe", translit: "Ah-roh-hah ah-how kee ah kweh", region: "Polynesian" },
+            { lang: "Hawaiian", native: "Aloha wau iā ʻoe", translit: "Ah-loh-hah vow yah oy", region: "Polynesian" },
+            { lang: "Samoan", native: "Ou te alofa ia te oe", translit: "Oh teh ah-loh-fah ee-ah teh oh-eh", region: "Polynesian" },
+            { lang: "Tongan", native: "ʻOku ou ʻofa ʻiate koe", translit: "Oh-koo oh oh-fah ee-ah-teh koh-eh", region: "Polynesian" },
+            { lang: "Tahitian", native: "Ua here vau ia oe", translit: "Oo-ah heh-reh vow ee-ah oh-eh", region: "Polynesian" },
+            { lang: "Fijian", native: "Au domoni iko", translit: "Ow doh-moh-nee ee-koh", region: "Austronesian" },
+            { lang: "Chamorro", native: "Hu guaiya hao", translit: "Hoo gwai-yah how", region: "Austronesian" },
+            { lang: "Navajo", native: "Ayóóʼánííníshʼní", translit: "Ah-yoh-ah-nee-neesh-nee", region: "Na-Dene" },
+            { lang: "Cherokee", native: "ᎬᎨᏳᎢ", translit: "Gvgeyui", region: "Iroquoian" },
+            { lang: "Quechua", native: "Kuyayki", translit: "Koo-yai-kee", region: "Quechuan" },
+            { lang: "Guaraní", native: "Rohayhu", translit: "Roh-hai-hoo", region: "Tupian" },
+            { lang: "Nahuatl", native: "Nimitztlazohtla", translit: "Nee-meetz-tlah-zoh-tlah", region: "Uto-Aztecan" },
+            { lang: "Haitian Creole", native: "Mwen renmen ou", translit: "Mwen ren-men oo", region: "French Creole" },
+            { lang: "Yiddish", native: "איך האָב דיך ליב", translit: "Ikh hob dikh lib", region: "Germanic" },
+            { lang: "Latin", native: "Te amo", translit: "Teh ah-moh", region: "Classical Italic" },
+            { lang: "Esperanto", native: "Mi amas vin", translit: "Mee ah-mahs veen", region: "Constructed" },
+            { lang: "Klingon", native: "qamuSHa'", translit: "Kah-moosh-ha", region: "Constructed (Star Trek)" },
+            { lang: "Elvish (Sindarin)", native: "Gi melin", translit: "Gee meh-lin", region: "Constructed (Tolkien)" },
+            { lang: "High Valyrian", native: "Avy jorrāelan", translit: "Ah-vee jor-ray-lahn", region: "Constructed" }
+        ];
+
+        document.getElementById('lang-count-badge').textContent = `${LOVE_LANGUAGES.length} Ways to Say I Love You`;
+
+        /**
+         * 2. ROMANTIC COLOR THEMES & CONFIGURATION
+         */
+        const ROSE_THEMES = {
+            crimson: {
+                petalBase: "#2e0109",
+                petalMid: "#b90524",
+                petalTip: "#ff6b8b",
+                emissive: 0x38000a,
+                glowColor: 0xff2a55,
+                bgBottom: 0x060104,
+                particleColor: 0xff8fa3
+            },
+            blush: {
+                petalBase: "#6b0f35",
+                petalMid: "#ec4899",
+                petalTip: "#ffe4f0",
+                emissive: 0x420621,
+                glowColor: 0xf9a8d4,
+                bgBottom: 0x080206,
+                particleColor: 0xfbcfe8
+            },
+            midnight: {
+                petalBase: "#091126",
+                petalMid: "#1d4ed8",
+                petalTip: "#7dd3fc",
+                emissive: 0x071333,
+                glowColor: 0x60a5fa,
+                bgBottom: 0x02040a,
+                particleColor: 0xbae6fd
+            },
+            amber: {
+                petalBase: "#4d1f06",
+                petalMid: "#d97706",
+                petalTip: "#fef08a",
+                emissive: 0x331403,
+                glowColor: 0xfbbf24,
+                bgBottom: 0x070401,
+                particleColor: 0xfef08a
+            },
+            white: {
+                petalBase: "#788596",
+                petalMid: "#e2e8f0",
+                petalTip: "#ffffff",
+                emissive: 0x222938,
+                glowColor: 0xf8fafc,
+                bgBottom: 0x05060a,
+                particleColor: 0xffffff
+            }
+        };
+
+        let currentThemeKey = 'crimson';
+        let bloomAmount = 0.08;
+        let targetBloom = 0.90;
+        let isBloomAnimating = false;
+        let bloomDirection = 1;
+        let isAutoRotating = true;
+        let selectedLangIndex = -1;
+        let hoveredPetal = null;
+        let uiVisible = true;
+        let isPointerDown = false;
+        let lastSpokenIndex = -1;
+        let lastSpeakTime = 0;
+
+        /**
+         * 3. THREE.JS SCENE & SELF-CONTAINED CAMERA
+         */
+        let scene, camera, renderer, ambientLight, roseCoreLight, keyLight, rimLight, fillLight;
+        let roseGroup, roseHeadGroup, heartCore, heartCoreMat;
+        let heartParticles, heartGeo, heartPositions, heartMat;
+        let stardustParticles, stardustGeo, stardustPositions, stardustMat;
+        let fallingPetalsGroup;
+        let camTarget, clock, raycaster, pointer;
+
+        const petalsData = [];
+        const petalMeshes = [];
+        const heartSpeeds = [];
+        const stardustSpeeds = [];
+        const fallingPetals = [];
+
+        const isMobile = () => (window.innerWidth || document.documentElement.clientWidth || 800) < 640;
+
+        let spherical = {
+            radius: isMobile() ? 13.5 : 10.8,
+            theta: 0,
+            phi: 1.12
+        };
+        let targetSpherical = { ...spherical };
+        let prevDrag = { x: 0, y: 0 };
+        let initialPinchDist = 0;
+        let breezeX = 0;
+
+        function getViewportSize() {
+            const container = document.getElementById('canvas-container');
+            const w = window.innerWidth || document.documentElement.clientWidth || (container && container.clientWidth) || 800;
+            const h = window.innerHeight || document.documentElement.clientHeight || (container && container.clientHeight) || 600;
+            return { w, h };
+        }
+
+        function updateCameraPositionImmediate() {
+            if (!camera || !camTarget) return;
+            spherical.phi = THREE.MathUtils.clamp(spherical.phi, 0.25, Math.PI * 0.78);
+            spherical.radius = THREE.MathUtils.clamp(spherical.radius, 4.5, 24);
+            camera.position.set(
+                camTarget.x + spherical.radius * Math.sin(spherical.phi) * Math.sin(spherical.theta),
+                camTarget.y + spherical.radius * Math.cos(spherical.phi),
+                camTarget.z + spherical.radius * Math.sin(spherical.phi) * Math.cos(spherical.theta)
+            );
+            camera.lookAt(camTarget);
+        }
+
+        function initThreeScene() {
+            const statusEl = document.getElementById('webgl-status');
+            if (typeof THREE === 'undefined') {
+                if (statusEl) statusEl.textContent = "Unable to load 3D engine. Please check your network connection.";
+                return;
+            }
+
+            try {
+                camTarget = new THREE.Vector3(0, 0.85, 0);
+                clock = new THREE.Clock();
+                raycaster = new THREE.Raycaster();
+                pointer = new THREE.Vector2(-999, -999);
+
+                const container = document.getElementById('canvas-container');
+                const { w, h } = getViewportSize();
+
+                scene = new THREE.Scene();
+                scene.background = new THREE.Color(ROSE_THEMES.crimson.bgBottom);
+                scene.fog = new THREE.FogExp2(ROSE_THEMES.crimson.bgBottom, 0.02);
+
+                camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 150);
+                updateCameraPositionImmediate();
+
+                renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "default" });
+                renderer.setSize(w, h);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                container.innerHTML = '';
+                container.appendChild(renderer.domElement);
+
+                ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+                scene.add(ambientLight);
+
+                roseCoreLight = new THREE.PointLight(ROSE_THEMES.crimson.glowColor, 3.2, 16);
+                roseCoreLight.position.set(0, 1.45, 0);
+                scene.add(roseCoreLight);
+
+                keyLight = new THREE.DirectionalLight(0xfff1f2, 1.9);
+                keyLight.position.set(6, 12, 8);
+                scene.add(keyLight);
+
+                rimLight = new THREE.SpotLight(0xff8fa3, 2.6);
+                rimLight.position.set(-7, 9, -9);
+                rimLight.lookAt(0, 1, 0);
+                scene.add(rimLight);
+
+                fillLight = new THREE.PointLight(0x4c0519, 1.4, 15);
+                fillLight.position.set(0, -4, 4);
+                scene.add(fillLight);
+
+                buildRoseAndParticles();
+                bindCanvasInteractions();
+
+                if (statusEl) statusEl.style.display = 'none';
+                animate();
+            } catch (err) {
+                console.error("Rose init error:", err);
+                if (statusEl) statusEl.textContent = "Unable to start 3D view: " + err.message;
+            }
+        }
+
+        /**
+         * 4. PROCEDURAL 3D ROSE WITH ALL 118 LANGUAGES INSCRIBED ON ITS PETALS
+         */
+        function createInscribedPetalTexture(item, theme, isHighlighted = false) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+
+            const grad = ctx.createRadialGradient(128, 245, 10, 128, 120, 235);
+            grad.addColorStop(0, theme.petalBase);
+            grad.addColorStop(0.55, isHighlighted ? theme.petalTip : theme.petalMid);
+            grad.addColorStop(0.92, isHighlighted ? "#ffffff" : theme.petalTip);
+            grad.addColorStop(1, "#ffffff");
+
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 256, 256);
+
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.09)";
+            ctx.lineWidth = 1.2;
+            for (let v = -6; v <= 6; v++) {
+                ctx.beginPath();
+                ctx.moveTo(128 + v * 3, 256);
+                ctx.bezierCurveTo(128 + v * 10, 170, 128 + v * 16, 90, 128 + v * 19, 10);
+                ctx.stroke();
+            }
+
+            if (item) {
+                ctx.save();
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+
+                const len = item.native.length;
+                let fontSize = 18;
+                if (len > 22) fontSize = 12;
+                else if (len > 15) fontSize = 14;
+                else if (len < 8) fontSize = 21;
+
+                ctx.font = `700 ${fontSize}px "Noto Sans", "Inter", sans-serif`;
+                ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+                ctx.shadowBlur = 5;
+                ctx.fillStyle = isHighlighted ? "#1a040a" : "rgba(255, 248, 250, 0.96)";
+                ctx.fillText(item.native, 128, 68);
+
+                ctx.font = `600 9px "Inter", sans-serif`;
+                ctx.fillStyle = isHighlighted ? "#4c0519" : "rgba(255, 228, 235, 0.85)";
+                ctx.fillText(item.lang.toUpperCase(), 128, 92);
+                ctx.restore();
+            }
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.needsUpdate = true;
+            return tex;
+        }
+
+        function createSculptedPetalGeometry(width, height, cupDepth, curlBack) {
+            const segU = 14;
+            const segV = 18;
+            const geom = new THREE.PlaneGeometry(width, height, segU, segV);
+            const pos = geom.attributes.position;
+
+            for (let i = 0; i < pos.count; i++) {
+                let x = pos.getX(i);
+                let y = pos.getY(i) + height / 2;
+
+                const u = x / (width / 2);
+                const v = y / height;
+
+                const widthProfile = Math.sin(Math.pow(v, 0.62) * Math.PI) * (1 + 0.18 * Math.sin(v * Math.PI));
+                const topNotch = 1 - 0.05 * Math.pow(v, 6) * Math.exp(-u * u * 12);
+
+                x = x * widthProfile * topNotch;
+                y = y * topNotch;
+
+                const cupX = (1 - u * u) * cupDepth * Math.sin(v * Math.PI * 0.85);
+                const cupY = Math.sin(v * Math.PI) * cupDepth * 0.62;
+                const lipCurl = Math.pow(Math.max(0, v - 0.58) / 0.42, 2.1) * curlBack * (0.45 + 0.55 * u * u);
+                const ruffle = Math.sin(u * Math.PI * 2.5) * 0.028 * Math.pow(v, 2);
+
+                const z = cupX + cupY - lipCurl + ruffle;
+                pos.setXYZ(i, x, y, z);
+            }
+
+            geom.computeVertexNormals();
+            return geom;
+        }
+
+        function buildRoseAndParticles() {
+            roseGroup = new THREE.Group();
+            roseGroup.position.y = 0.25;
+            scene.add(roseGroup);
+
+            roseHeadGroup = new THREE.Group();
+            roseHeadGroup.position.y = 1.0;
+            roseGroup.add(roseHeadGroup);
+
+            // Luminous Heart & Stamen Crown
+            const heartCoreGeo = new THREE.SphereGeometry(0.24, 16, 16);
+            heartCoreMat = new THREE.MeshBasicMaterial({
+                color: ROSE_THEMES.crimson.glowColor,
+                transparent: true,
+                opacity: 0.9
+            });
+            heartCore = new THREE.Mesh(heartCoreGeo, heartCoreMat);
+            heartCore.position.y = 0.35;
+            roseHeadGroup.add(heartCore);
+
+            const stamenMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+            for (let st = 0; st < 18; st++) {
+                const ang = (st / 18) * Math.PI * 2;
+                const r = 0.14 + (st % 3) * 0.05;
+                const dot = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 6), stamenMat);
+                dot.position.set(Math.cos(ang) * r, 0.48 + (st % 2) * 0.06, Math.sin(ang) * r);
+                roseHeadGroup.add(dot);
+            }
+
+            // 118 Fibonacci Spiral Petals (Each inscribed with 1 language)
+            const totalPetals = LOVE_LANGUAGES.length;
+            const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+
+            LOVE_LANGUAGES.forEach((item, i) => {
+                const t = i / (totalPetals - 1);
+                const width = 0.62 + t * 1.95;
+                const height = 0.95 + t * 1.78;
+                const cupDepth = 0.24 + (1 - t * 0.4) * 0.34;
+                const curlBack = 0.06 + Math.pow(t, 1.45) * 0.48;
+
+                const geom = createSculptedPetalGeometry(width, height, cupDepth, curlBack);
+                const tex = createInscribedPetalTexture(item, ROSE_THEMES.crimson, false);
+                const mat = new THREE.MeshStandardMaterial({
+                    map: tex,
+                    emissive: new THREE.Color(ROSE_THEMES.crimson.emissive),
+                    emissiveIntensity: 0.45,
+                    roughness: 0.45,
+                    metalness: 0.04,
+                    side: THREE.DoubleSide
+                });
+
+                const petalMesh = new THREE.Mesh(geom, mat);
+                const pivot = new THREE.Group();
+                const theta = i * goldenAngle;
+                const radiusOffset = 0.07 + Math.pow(t, 1.15) * 0.62;
+                const yOffset = (1 - t) * 0.22;
+
+                pivot.position.set(
+                    Math.sin(theta) * radiusOffset,
+                    yOffset,
+                    Math.cos(theta) * radiusOffset
+                );
+                pivot.rotation.y = theta;
+
+                const closedTilt = 0.06 + t * 0.28;
+                const openTilt = 0.18 + Math.pow(t, 0.88) * 1.24;
+
+                petalMesh.rotation.x = closedTilt + (openTilt - closedTilt) * bloomAmount;
+                petalMesh.rotation.z = Math.sin(i * 1.7) * 0.05;
+
+                petalMesh.userData = {
+                    index: i,
+                    item: item,
+                    theta: theta,
+                    hoverLift: 0
+                };
+
+                pivot.add(petalMesh);
+                roseHeadGroup.add(pivot);
+                petalMeshes.push(petalMesh);
+
+                petalsData.push({
+                    mesh: petalMesh,
+                    pivot: pivot,
+                    mat: mat,
+                    item: item,
+                    t: t,
+                    theta: theta,
+                    closedTilt: closedTilt,
+                    openTilt: openTilt,
+                    phase: i * 0.35
+                });
+            });
+
+            // Green Calyx Sepals & Receptacle
+            const sepalMat = new THREE.MeshStandardMaterial({
+                color: 0x165b29,
+                roughness: 0.52,
+                metalness: 0.05,
+                side: THREE.DoubleSide
+            });
+
+            for (let s = 0; s < 5; s++) {
+                const sepalGeom = createSculptedPetalGeometry(0.45, 1.25, 0.12, 0.36);
+                const sepal = new THREE.Mesh(sepalGeom, sepalMat);
+                const angle = (s / 5) * Math.PI * 2 + 0.3;
+                sepal.position.set(Math.sin(angle) * 0.28, 0.94, Math.cos(angle) * 0.28);
+                sepal.rotation.y = angle;
+                sepal.rotation.x = 1.68;
+                roseGroup.add(sepal);
+            }
+
+            const receptacleGeo = new THREE.SphereGeometry(0.35, 16, 12);
+            receptacleGeo.scale(1, 0.85, 1);
+            const receptacle = new THREE.Mesh(receptacleGeo, sepalMat);
+            receptacle.position.y = 0.92;
+            roseGroup.add(receptacle);
+
+            // Curved Organic Stem
+            const stemCurve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(0, 0.9, 0),
+                new THREE.Vector3(0.08, -0.5, 0.05),
+                new THREE.Vector3(-0.12, -2.2, -0.06),
+                new THREE.Vector3(0.05, -4.2, 0.04),
+                new THREE.Vector3(0, -6.5, 0)
+            ]);
+            const stemGeo = new THREE.TubeGeometry(stemCurve, 32, 0.11, 12, false);
+            const stemMat = new THREE.MeshStandardMaterial({
+                color: 0x14532d,
+                roughness: 0.48,
+                metalness: 0.05
+            });
+            roseGroup.add(new THREE.Mesh(stemGeo, stemMat));
+
+            // Thorns
+            const thornGeo = new THREE.ConeGeometry(0.058, 0.22, 8);
+            [0.22, 0.45, 0.68, 0.85].forEach((posT, idx) => {
+                const pt = stemCurve.getPoint(posT);
+                const thorn = new THREE.Mesh(thornGeo, stemMat);
+                const angle = idx * 2.1;
+                thorn.position.copy(pt);
+                thorn.position.x += Math.cos(angle) * 0.1;
+                thorn.position.z += Math.sin(angle) * 0.1;
+                thorn.rotation.z = -Math.cos(angle) * 1.2;
+                thorn.rotation.x = Math.sin(angle) * 1.2;
+                roseGroup.add(thorn);
+            });
+
+            // Compound Rose Leaves
+            const leafMat = new THREE.MeshStandardMaterial({
+                color: 0x15803d,
+                emissive: 0x052e16,
+                emissiveIntensity: 0.28,
+                roughness: 0.36,
+                metalness: 0.06,
+                side: THREE.DoubleSide
+            });
+
+            function createLeafBranch(scale, yPos, rotY, tiltZ) {
+                const branchGroup = new THREE.Group();
+                branchGroup.position.set(0, yPos, 0);
+                branchGroup.rotation.y = rotY;
+                branchGroup.rotation.z = tiltZ;
+
+                const stalkGeo = new THREE.CylinderGeometry(0.025, 0.04, 1.35, 8);
+                stalkGeo.rotateZ(-Math.PI / 2);
+                stalkGeo.translate(0.67, 0, 0);
+                branchGroup.add(new THREE.Mesh(stalkGeo, stemMat));
+
+                const addLeaflet = (w, h, x, z, ry, rx) => {
+                    const lGeo = createSculptedPetalGeometry(w, h, 0.08, 0.18);
+                    lGeo.rotateX(Math.PI / 2);
+                    lGeo.rotateY(-Math.PI / 2);
+                    const leaf = new THREE.Mesh(lGeo, leafMat);
+                    leaf.position.set(x, 0.02, z);
+                    leaf.rotation.y = ry;
+                    leaf.rotation.x = rx;
+                    branchGroup.add(leaf);
+                };
+
+                addLeaflet(0.68, 1.15, 1.25, 0, 0, 0.15);
+                addLeaflet(0.48, 0.82, 0.72, 0.12, 0.85, 0.2);
+                addLeaflet(0.48, 0.82, 0.72, -0.12, -0.85, -0.2);
+
+                branchGroup.scale.setScalar(scale);
+                roseGroup.add(branchGroup);
+            }
+
+            createLeafBranch(1.0, -0.9, 0.4, 0.25);
+            createLeafBranch(0.92, -2.1, Math.PI + 0.6, -0.22);
+
+            /**
+             * 5. CREATIVE MULTI-LAYERED FALLING CASCADE:
+             *    A) Tumbling 3D Sculpted Rose Petals
+             *    B) Luminous Heart Bokeh
+             *    C) Twinkling Golden Stardust Motes
+             */
+            fallingPetalsGroup = new THREE.Group();
+            scene.add(fallingPetalsGroup);
+
+            const miniPetalGeo = createSculptedPetalGeometry(0.42, 0.56, 0.12, 0.16);
+            const miniPetalTex = createInscribedPetalTexture(null, ROSE_THEMES.crimson, false);
+            const miniPetalMat = new THREE.MeshStandardMaterial({
+                map: miniPetalTex,
+                emissive: new THREE.Color(ROSE_THEMES.crimson.emissive),
+                emissiveIntensity: 0.4,
+                roughness: 0.42,
+                side: THREE.DoubleSide
+            });
+
+            for (let p = 0; p < 46; p++) {
+                const fp = new THREE.Mesh(miniPetalGeo, miniPetalMat);
+                fp.position.set(
+                    (Math.random() - 0.5) * 24,
+                    (Math.random() - 0.5) * 20,
+                    (Math.random() - 0.5) * 22
+                );
+                fp.rotation.set(
+                    Math.random() * Math.PI * 2,
+                    Math.random() * Math.PI * 2,
+                    Math.random() * Math.PI * 2
+                );
+                const sc = 0.55 + Math.random() * 0.65;
+                fp.scale.setScalar(sc);
+                fallingPetalsGroup.add(fp);
+
+                fallingPetals.push({
+                    mesh: fp,
+                    fallSpeed: 0.015 + Math.random() * 0.02,
+                    spiralRadius: 0.4 + Math.random() * 1.1,
+                    spiralSpeed: 0.6 + Math.random() * 1.1,
+                    phase: Math.random() * Math.PI * 2,
+                    rotSpeedX: (Math.random() - 0.5) * 0.025,
+                    rotSpeedY: (Math.random() - 0.5) * 0.03,
+                    rotSpeedZ: (Math.random() - 0.5) * 0.025,
+                    baseX: fp.position.x
+                });
+            }
+
+            // Heart Bokeh Layer
+            const heartCount = 180;
+            heartGeo = new THREE.BufferGeometry();
+            heartPositions = new Float32Array(heartCount * 3);
+
+            for (let i = 0; i < heartCount; i++) {
+                heartPositions[i * 3] = (Math.random() - 0.5) * 26;
+                heartPositions[i * 3 + 1] = (Math.random() - 0.5) * 22;
+                heartPositions[i * 3 + 2] = (Math.random() - 0.5) * 26;
+                heartSpeeds.push({
+                    y: 0.01 + Math.random() * 0.016,
+                    sway: Math.random() * Math.PI * 2,
+                    swaySpeed: 0.5 + Math.random() * 1.0
+                });
+            }
+            heartGeo.setAttribute('position', new THREE.BufferAttribute(heartPositions, 3));
+
+            const hCanvas = document.createElement('canvas');
+            hCanvas.width = 64;
+            hCanvas.height = 64;
+            const hCtx = hCanvas.getContext('2d');
+            hCtx.shadowColor = "rgba(255, 255, 255, 0.9)";
+            hCtx.shadowBlur = 10;
+            hCtx.fillStyle = "rgba(255, 255, 255, 0.92)";
+            hCtx.beginPath();
+            hCtx.moveTo(32, 50);
+            hCtx.bezierCurveTo(32, 47, 12, 34, 12, 22);
+            hCtx.bezierCurveTo(12, 14, 22, 12, 32, 21);
+            hCtx.bezierCurveTo(42, 12, 52, 14, 52, 22);
+            hCtx.bezierCurveTo(52, 34, 32, 47, 32, 50);
+            hCtx.fill();
+
+            heartMat = new THREE.PointsMaterial({
+                size: 0.56,
+                map: new THREE.CanvasTexture(hCanvas),
+                color: ROSE_THEMES.crimson.particleColor,
+                transparent: true,
+                opacity: 0.85,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+
+            heartParticles = new THREE.Points(heartGeo, heartMat);
+            scene.add(heartParticles);
+
+            // Golden Stardust Layer
+            const dustCount = 160;
+            stardustGeo = new THREE.BufferGeometry();
+            stardustPositions = new Float32Array(dustCount * 3);
+
+            for (let i = 0; i < dustCount; i++) {
+                stardustPositions[i * 3] = (Math.random() - 0.5) * 24;
+                stardustPositions[i * 3 + 1] = (Math.random() - 0.5) * 22;
+                stardustPositions[i * 3 + 2] = (Math.random() - 0.5) * 24;
+                stardustSpeeds.push({
+                    y: 0.007 + Math.random() * 0.012,
+                    sway: Math.random() * Math.PI * 2,
+                    swaySpeed: 0.8 + Math.random() * 1.4
+                });
+            }
+            stardustGeo.setAttribute('position', new THREE.BufferAttribute(stardustPositions, 3));
+
+            const dCanvas = document.createElement('canvas');
+            dCanvas.width = 32;
+            dCanvas.height = 32;
+            const dCtx = dCanvas.getContext('2d');
+            const dGrad = dCtx.createRadialGradient(16, 16, 0, 16, 16, 16);
+            dGrad.addColorStop(0, "rgba(255, 250, 220, 1)");
+            dGrad.addColorStop(0.4, "rgba(253, 224, 71, 0.75)");
+            dGrad.addColorStop(1, "rgba(253, 224, 71, 0)");
+            dCtx.fillStyle = dGrad;
+            dCtx.fillRect(0, 0, 32, 32);
+
+            stardustMat = new THREE.PointsMaterial({
+                size: 0.16,
+                map: new THREE.CanvasTexture(dCanvas),
+                color: 0xfef08a,
+                transparent: true,
+                opacity: 0.85,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+
+            stardustParticles = new THREE.Points(stardustGeo, stardustMat);
+            scene.add(stardustParticles);
+        }
+
+        /**
+         * 6. SPEECH PRONUNCIATION ON PETAL HOVER / TOUCH + RAYCASTING
+         */
+        const LANG_BCP47 = {
+            "English": "en-US", "Spanish": "es-ES", "French": "fr-FR", "German": "de-DE",
+            "Mandarin Chinese": "zh-CN", "Cantonese": "zh-HK", "Hindi": "hi-IN", "Arabic": "ar-SA",
+            "Japanese": "ja-JP", "Korean": "ko-KR", "Russian": "ru-RU", "Portuguese": "pt-BR",
+            "Italian": "it-IT", "Bengali": "bn-IN", "Tamil": "ta-IN", "Telugu": "te-IN",
+            "Kannada": "kn-IN", "Malayalam": "ml-IN", "Marathi": "mr-IN", "Gujarati": "gu-IN",
+            "Punjabi": "pa-IN", "Urdu": "ur-PK", "Nepali": "ne-NP", "Sinhala": "si-LK",
+            "Turkish": "tr-TR", "Vietnamese": "vi-VN", "Thai": "th-TH", "Indonesian": "id-ID",
+            "Malay": "ms-MY", "Tagalog (Filipino)": "fil-PH", "Dutch": "nl-NL", "Swedish": "sv-SE",
+            "Norwegian": "nb-NO", "Danish": "da-DK", "Finnish": "fi-FI", "Polish": "pl-PL",
+            "Czech": "cs-CZ", "Slovak": "sk-SK", "Hungarian": "hu-HU", "Greek": "el-GR",
+            "Hebrew": "he-IL", "Persian (Farsi)": "fa-IR", "Ukrainian": "uk-UA", "Romanian": "ro-RO",
+            "Bulgarian": "bg-BG", "Croatian": "hr-HR", "Serbian": "sr-RS", "Slovenian": "sl-SI",
+            "Albanian": "sq-AL", "Estonian": "et-EE", "Latvian": "lv-LV", "Lithuanian": "lt-LT",
+            "Icelandic": "is-IS", "Irish": "ga-IE", "Welsh": "cy-GB", "Basque": "eu-ES",
+            "Catalan": "ca-ES", "Galician": "gl-ES", "Maltese": "mt-MT", "Georgian": "ka-GE",
+            "Armenian": "hy-AM", "Azerbaijani": "az-AZ", "Kazakh": "kk-KZ", "Uzbek": "uz-UZ",
+            "Mongolian": "mn-MN", "Burmese": "my-MM", "Khmer": "km-KH", "Lao": "lo-LA",
+            "Swahili": "sw-KE", "Amharic": "am-ET", "Zulu": "zu-ZA", "Afrikaans": "af-ZA"
+        };
+
+        function speakPetalLanguage(item, index) {
+            if (!('speechSynthesis' in window)) return;
+            const now = Date.now();
+            if (index === lastSpokenIndex && now - lastSpeakTime < 1500) return;
+            lastSpokenIndex = index;
+            lastSpeakTime = now;
+
+            try {
+                window.speechSynthesis.cancel();
+                const phrase = item.native.split('/')[0].trim();
+                const utterance = new SpeechSynthesisUtterance(phrase);
+                utterance.lang = LANG_BCP47[item.lang] || 'en-US';
+                utterance.rate = 0.92;
+                utterance.pitch = 1.05;
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {}
+        }
+
+        const hoverTooltip = document.getElementById('hover-tooltip');
+        const tooltipLang = document.getElementById('tooltip-lang');
+        const tooltipNative = document.getElementById('tooltip-native');
+        const tooltipTranslit = document.getElementById('tooltip-translit');
+
+        let pointerDownPos = { x: 0, y: 0 };
+        let lastPointerClient = { x: 0, y: 0 };
+
+        function updatePointerCoords(clientX, clientY) {
+            if (!pointer) return;
+            lastPointerClient = { x: clientX, y: clientY };
+            const { w, h } = getViewportSize();
+            pointer.x = (clientX / w) * 2 - 1;
+            pointer.y = -(clientY / h) * 2 + 1;
+        }
+
+        function positionTooltipClamped(clientX, clientY) {
+            const { w } = getViewportSize();
+            const pad = 14;
+            const ttWidth = hoverTooltip.offsetWidth || 180;
+            const ttHeight = hoverTooltip.offsetHeight || 68;
+            let left = clientX - ttWidth / 2;
+            let top = clientY - ttHeight - 16;
+
+            left = Math.max(pad, Math.min(w - ttWidth - pad, left));
+            if (top < pad) top = clientY + 22;
+
+            hoverTooltip.style.left = `${left}px`;
+            hoverTooltip.style.top = `${top}px`;
+        }
+
+        function bindCanvasInteractions() {
+            if (!renderer || !renderer.domElement) return;
+            const dom = renderer.domElement;
+
+            dom.addEventListener('pointerdown', (e) => {
+                isPointerDown = true;
+                pointerDownPos = { x: e.clientX, y: e.clientY };
+                prevDrag = { x: e.clientX, y: e.clientY };
+                updatePointerCoords(e.clientX, e.clientY);
+
+                if (e.pointerType === 'touch') {
+                    raycaster.setFromCamera(pointer, camera);
+                    const hits = raycaster.intersectObjects(petalMeshes);
+                    if (hits.length > 0) {
+                        const hitPetal = hits[0].object;
+                        speakPetalLanguage(hitPetal.userData.item, hitPetal.userData.index);
+                    }
+                }
+            });
+
+            window.addEventListener('pointermove', (e) => {
+                const dxBreeze = e.clientX - (lastPointerClient.x || e.clientX);
+                breezeX = THREE.MathUtils.clamp(breezeX + dxBreeze * 0.0006, -0.05, 0.05);
+
+                if (isPointerDown) {
+                    const dx = e.clientX - prevDrag.x;
+                    const dy = e.clientY - prevDrag.y;
+                    prevDrag = { x: e.clientX, y: e.clientY };
+                    targetSpherical.theta -= dx * 0.007;
+                    targetSpherical.phi -= dy * 0.007;
+                    targetSpherical.phi = THREE.MathUtils.clamp(targetSpherical.phi, 0.25, Math.PI * 0.78);
+                    targetRoseRotationY = null;
+                    return;
+                }
+                if (e.pointerType === 'touch') return;
+                updatePointerCoords(e.clientX, e.clientY);
+                if (hoveredPetal) {
+                    positionTooltipClamped(e.clientX, e.clientY);
+                }
+            });
+
+            window.addEventListener('pointerup', (e) => {
+                const wasDragging = isPointerDown;
+                isPointerDown = false;
+                const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+                if (wasDragging && dist < 8 && e.target === dom) {
+                    updatePointerCoords(e.clientX, e.clientY);
+                    raycaster.setFromCamera(pointer, camera);
+                    const intersects = raycaster.intersectObjects(petalMeshes);
+                    if (intersects.length > 0) {
+                        const hit = intersects[0].object;
+                        selectLanguage(hit.userData.index, true);
+                    }
+                }
+            });
+
+            dom.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                targetSpherical.radius = THREE.MathUtils.clamp(targetSpherical.radius + e.deltaY * 0.008, 4.5, 24);
+            }, { passive: false });
+
+            dom.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 2) {
+                    initialPinchDist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                }
+            }, { passive: true });
+
+            dom.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 2 && initialPinchDist > 0) {
+                    const dist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    const delta = initialPinchDist - dist;
+                    targetSpherical.radius = THREE.MathUtils.clamp(targetSpherical.radius + delta * 0.03, 4.5, 24);
+                    initialPinchDist = dist;
+                }
+            }, { passive: true });
+        }
+
+        let targetRoseRotationY = null;
+
+        function selectLanguage(index, focusCamera = true) {
+            if (!petalsData.length) return;
+            const theme = ROSE_THEMES[currentThemeKey];
+
+            if (selectedLangIndex !== -1 && petalsData[selectedLangIndex]) {
+                const prev = petalsData[selectedLangIndex];
+                prev.mat.map.dispose();
+                prev.mat.map = createInscribedPetalTexture(prev.item, theme, false);
+                prev.mat.needsUpdate = true;
+            }
+
+            selectedLangIndex = index;
+            const pData = petalsData[index];
+            const item = pData.item;
+
+            pData.mat.map.dispose();
+            pData.mat.map = createInscribedPetalTexture(item, theme, true);
+            pData.mat.needsUpdate = true;
+
+            document.getElementById('card-region').textContent = item.region;
+            document.getElementById('card-lang-name').textContent = item.lang;
+            document.getElementById('card-native').textContent = item.native;
+            document.getElementById('card-translit').textContent = `"${item.translit}"`;
+
+            const card = document.getElementById('spotlight-card');
+            card.classList.remove('opacity-0', 'pointer-events-none');
+            card.classList.add('opacity-100', 'pointer-events-auto');
+
+            speakPetalLanguage(item, index);
+
+            if (focusCamera) {
+                targetRoseRotationY = spherical.theta - pData.theta;
+            }
+        }
+
+        function clearSelection() {
+            const theme = ROSE_THEMES[currentThemeKey];
+            if (selectedLangIndex !== -1 && petalsData[selectedLangIndex]) {
+                const prev = petalsData[selectedLangIndex];
+                prev.mat.map.dispose();
+                prev.mat.map = createInscribedPetalTexture(prev.item, theme, false);
+                prev.mat.needsUpdate = true;
+            }
+            selectedLangIndex = -1;
+            targetRoseRotationY = null;
+
+            const card = document.getElementById('spotlight-card');
+            card.classList.add('opacity-0', 'pointer-events-none');
+            card.classList.remove('opacity-100', 'pointer-events-auto');
+        }
+
+        /**
+         * 7. UI CONTROLS, PROPOSAL MODAL & THEME UPDATER
+         */
+        const bloomSlider = document.getElementById('bloom-slider');
+        const bloomPercent = document.getElementById('bloom-percent');
+        const bloomToggleBtn = document.getElementById('bloom-toggle-btn');
+
+        bloomSlider.addEventListener('input', (e) => {
+            isBloomAnimating = false;
+            const val = parseInt(e.target.value, 10);
+            targetBloom = val / 100;
+            bloomPercent.textContent = `${val}%`;
+        });
+
+        bloomToggleBtn.addEventListener('click', () => {
+            isBloomAnimating = true;
+            bloomDirection = targetBloom > 0.5 ? -1 : 1;
+        });
+
+        const themeButtons = document.querySelectorAll('.theme-swatch');
+        themeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const themeKey = btn.getAttribute('data-theme');
+                applyTheme(themeKey);
+
+                themeButtons.forEach(b => {
+                    b.classList.remove('ring-2', 'ring-white', 'scale-110');
+                    b.classList.add('opacity-75');
+                });
+                btn.classList.add('ring-2', 'ring-white', 'scale-110');
+                btn.classList.remove('opacity-75');
+            });
+        });
+
+        function applyTheme(key) {
+            currentThemeKey = key;
+            const theme = ROSE_THEMES[key];
+            if (!scene) return;
+
+            scene.background = new THREE.Color(theme.bgBottom);
+            scene.fog.color.setHex(theme.bgBottom);
+            document.body.style.backgroundColor = `#${theme.bgBottom.toString(16).padStart(6, '0')}`;
+
+            roseCoreLight.color.setHex(theme.glowColor);
+            rimLight.color.setHex(theme.glowColor);
+            heartCoreMat.color.setHex(theme.glowColor);
+            heartMat.color.setHex(theme.particleColor);
+
+            const emissiveCol = new THREE.Color(theme.emissive);
+            petalsData.forEach((p, idx) => {
+                const isSelected = idx === selectedLangIndex;
+                p.mat.map.dispose();
+                p.mat.map = createInscribedPetalTexture(p.item, theme, isSelected);
+                p.mat.emissive.copy(emissiveCol);
+                p.mat.needsUpdate = true;
+            });
+
+            if (fallingPetals.length > 0) {
+                const fpMat = fallingPetals[0].mesh.material;
+                fpMat.map.dispose();
+                fpMat.map = createInscribedPetalTexture(null, theme, false);
+                fpMat.emissive.copy(emissiveCol);
+                fpMat.needsUpdate = true;
+            }
+        }
+
+        const searchInput = document.getElementById('search-input');
+        const searchResults = document.getElementById('search-results');
+
+        searchInput.addEventListener('input', (e) => {
+            const q = e.target.value.trim().toLowerCase();
+            if (!q) {
+                searchResults.classList.add('hidden');
+                return;
+            }
+
+            const matches = LOVE_LANGUAGES
+                .map((item, index) => ({ item, index }))
+                .filter(({ item }) =>
+                    item.lang.toLowerCase().includes(q) ||
+                    item.native.toLowerCase().includes(q) ||
+                    item.translit.toLowerCase().includes(q) ||
+                    item.region.toLowerCase().includes(q)
+                )
+                .slice(0, 12);
+
+            if (matches.length === 0) {
+                searchResults.innerHTML = `<div class="p-3 text-xs text-rose-200/60 text-center">No matching language found</div>`;
+            } else {
+                searchResults.innerHTML = matches.map(({ item, index }) => `
+                    <button data-index="${index}" class="search-item w-full text-left px-3.5 py-2.5 hover:bg-white/10 transition flex items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-semibold text-white">${item.lang}</div>
+                            <div class="text-[11px] text-rose-200/75 truncate max-w-[170px]">${item.native}</div>
+                        </div>
+                        <span class="text-[10px] text-rose-300/80 uppercase tracking-wider shrink-0">${item.region.split('/')[0]}</span>
+                    </button>
+                `).join('');
+            }
+            searchResults.classList.remove('hidden');
+
+            document.querySelectorAll('.search-item').forEach(el => {
+                el.addEventListener('click', () => {
+                    const idx = parseInt(el.getAttribute('data-index'), 10);
+                    selectLanguage(idx, true);
+                    searchResults.classList.add('hidden');
+                    searchInput.value = '';
+                });
+            });
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+                searchResults.classList.add('hidden');
+            }
+        });
+
+        document.getElementById('random-lang-btn').addEventListener('click', () => {
+            const randIdx = Math.floor(Math.random() * LOVE_LANGUAGES.length);
+            selectLanguage(randIdx, true);
+        });
+
+        document.getElementById('close-spotlight-btn').addEventListener('click', clearSelection);
+
+        document.getElementById('copy-btn').addEventListener('click', () => {
+            if (selectedLangIndex === -1) return;
+            const item = LOVE_LANGUAGES[selectedLangIndex];
+            const textToCopy = `${item.native} (${item.lang} — "${item.translit}")`;
+            
+            const tempInput = document.createElement('textarea');
+            tempInput.value = textToCopy;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            const copyTextEl = document.getElementById('copy-btn-text');
+            copyTextEl.textContent = "Copied!";
+            setTimeout(() => { copyTextEl.textContent = "Copy Phrase"; }, 1800);
+        });
+
+        const autoRotateBtn = document.getElementById('auto-rotate-btn');
+        autoRotateBtn.addEventListener('click', () => {
+            isAutoRotating = !isAutoRotating;
+            autoRotateBtn.classList.toggle('border-rose-400', isAutoRotating);
+            autoRotateBtn.classList.toggle('bg-rose-500/20', isAutoRotating);
+        });
+        autoRotateBtn.classList.add('border-rose-400', 'bg-rose-500/20');
+
+        document.getElementById('reset-cam-btn').addEventListener('click', () => {
+            clearSelection();
+            isAutoRotating = true;
+            autoRotateBtn.classList.add('border-rose-400', 'bg-rose-500/20');
+            targetSpherical.radius = isMobile() ? 13.5 : 10.8;
+            targetSpherical.phi = 1.12;
+        });
+
+        document.getElementById('toggle-ui-btn').addEventListener('click', () => {
+            uiVisible = !uiVisible;
+            const mainUi = document.getElementById('main-ui');
+            const eyeText = document.getElementById('ui-eye-text');
+            const eyeIcon = document.getElementById('ui-eye-icon');
+            if (uiVisible) {
+                mainUi.classList.remove('ui-hidden');
+                if (eyeText) eyeText.textContent = "Zen";
+                eyeIcon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                mainUi.classList.add('ui-hidden');
+                if (eyeText) eyeText.textContent = "Show";
+                eyeIcon.setAttribute('data-lucide', 'eye');
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        });
+
+        const proposalModal = document.getElementById('proposal-modal');
+        document.getElementById('proposal-btn').addEventListener('click', () => {
+            proposalModal.classList.remove('hidden');
+            proposalModal.classList.add('flex');
+        });
+        document.getElementById('close-proposal-btn').addEventListener('click', () => {
+            proposalModal.classList.add('hidden');
+            proposalModal.classList.remove('flex');
+        });
+        document.getElementById('admire-rose-btn').addEventListener('click', () => {
+            proposalModal.classList.add('hidden');
+            proposalModal.classList.remove('flex');
+        });
+        document.getElementById('say-yes-btn').addEventListener('click', () => {
+            document.getElementById('proposal-actions').classList.add('hidden');
+            document.getElementById('proposal-celebration').classList.remove('hidden');
+            isBloomAnimating = false;
+            targetBloom = 1.0;
+            bloomSlider.value = 100;
+            bloomPercent.textContent = "100%";
+        });
+
+        /**
+         * 8. PROCEDURAL ROMANTIC AMBIENT MELODY (WEB AUDIO API)
+         */
+        let audioCtx = null;
+        let isAudioPlaying = false;
+        let melodyInterval = null;
+
+        function toggleAmbientMusic() {
+            const icon = document.getElementById('audio-icon');
+            if (isAudioPlaying) {
+                isAudioPlaying = false;
+                clearInterval(melodyInterval);
+                if (audioCtx) audioCtx.close();
+                audioCtx = null;
+                icon.setAttribute('data-lucide', 'volume-x');
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+                return;
+            }
+
+            try {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                isAudioPlaying = true;
+                icon.setAttribute('data-lucide', 'volume-2');
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+
+                const notes = [261.63, 329.63, 392.00, 493.88, 523.25, 392.00, 329.63, 293.66, 349.23, 440.00, 523.25];
+                let step = 0;
+
+                const playNote = () => {
+                    if (!audioCtx || !isAudioPlaying) return;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(notes[step % notes.length], audioCtx.currentTime);
+                    step++;
+
+                    gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.04, audioCtx.currentTime + 0.35);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.4);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 2.5);
+                };
+
+                playNote();
+                melodyInterval = setInterval(playNote, 1450);
+            } catch (err) {}
+        }
+
+        document.getElementById('toggle-audio-btn').addEventListener('click', toggleAmbientMusic);
+
+        /**
+         * 9. MAIN ANIMATION LOOP & RESIZE HANDLER
+         */
+        function animate() {
+            requestAnimationFrame(animate);
+            if (!renderer || !scene || !camera || !clock) return;
+
+            const elapsed = clock.getElapsedTime();
+            breezeX *= 0.94;
+
+            if (isAutoRotating && !isPointerDown && targetRoseRotationY === null) {
+                targetSpherical.theta += 0.0022;
+            }
+            spherical.theta += (targetSpherical.theta - spherical.theta) * 0.08;
+            spherical.phi += (targetSpherical.phi - spherical.phi) * 0.08;
+            spherical.radius += (targetSpherical.radius - spherical.radius) * 0.08;
+            updateCameraPositionImmediate();
+
+            // Bloom Animation
+            if (isBloomAnimating) {
+                targetBloom += bloomDirection * 0.0045;
+                if (targetBloom >= 1.0) { targetBloom = 1.0; bloomDirection = -1; }
+                if (targetBloom <= 0.12) { targetBloom = 0.12; bloomDirection = 1; }
+                const pct = Math.round(targetBloom * 100);
+                bloomSlider.value = pct;
+                bloomPercent.textContent = `${pct}%`;
+            }
+            bloomAmount += (targetBloom - bloomAmount) * 0.035;
+
+            if (roseGroup) {
+                roseGroup.rotation.z = Math.sin(elapsed * 0.7) * 0.025;
+                roseGroup.rotation.x = Math.cos(elapsed * 0.55) * 0.02;
+
+                if (targetRoseRotationY !== null && !isPointerDown) {
+                    let diff = targetRoseRotationY - roseGroup.rotation.y;
+                    while (diff > Math.PI) diff -= Math.PI * 2;
+                    while (diff < -Math.PI) diff += Math.PI * 2;
+                    roseGroup.rotation.y += diff * 0.06;
+                }
+            }
+
+            if (roseCoreLight && heartCore) {
+                roseCoreLight.intensity = 2.8 + Math.sin(elapsed * 2.2) * 0.55;
+                heartCore.scale.setScalar(0.95 + Math.sin(elapsed * 2.5) * 0.08);
+            }
+
+            // Anti-flicker Hover Detection on Petals
+            if (!isPointerDown && pointer && pointer.x > -2 && petalMeshes.length > 0) {
+                raycaster.setFromCamera(pointer, camera);
+                const hits = raycaster.intersectObjects(petalMeshes);
+                let nextHover = null;
+
+                if (hits.length > 0) {
+                    const stillSame = hoveredPetal && hits.some(h => h.object === hoveredPetal);
+                    nextHover = stillSame ? hoveredPetal : hits[0].object;
+                }
+
+                if (nextHover !== hoveredPetal) {
+                    hoveredPetal = nextHover;
+                    if (hoveredPetal) {
+                        const item = hoveredPetal.userData.item;
+                        tooltipLang.textContent = item.lang;
+                        tooltipNative.textContent = item.native;
+                        tooltipTranslit.textContent = `"${item.translit}"`;
+                        hoverTooltip.classList.remove('hidden');
+                        positionTooltipClamped(lastPointerClient.x, lastPointerClient.y);
+                        renderer.domElement.style.cursor = 'pointer';
+                        speakPetalLanguage(item, hoveredPetal.userData.index);
+                    } else {
+                        hoverTooltip.classList.add('hidden');
+                        renderer.domElement.style.cursor = 'grab';
+                    }
+                }
+            }
+
+            // Update all 118 Petals
+            petalsData.forEach((p, idx) => {
+                const isHovered = hoveredPetal === p.mesh;
+                const isSelected = idx === selectedLangIndex;
+                const targetLift = isSelected ? 0.14 : (isHovered ? 0.08 : 0);
+                p.mesh.userData.hoverLift += (targetLift - p.mesh.userData.hoverLift) * 0.12;
+
+                const baseTilt = p.closedTilt + (p.openTilt - p.closedTilt) * bloomAmount;
+                const wave = Math.sin(elapsed * 1.1 + p.phase) * 0.015 * bloomAmount;
+                p.mesh.rotation.x = baseTilt + wave + p.mesh.userData.hoverLift;
+            });
+
+            // 1. Tumbling 3D Rose Petals Cascade
+            for (let i = 0; i < fallingPetals.length; i++) {
+                const fp = fallingPetals[i];
+                fp.mesh.position.y -= fp.fallSpeed;
+                fp.baseX += breezeX;
+                fp.mesh.position.x = fp.baseX + Math.sin(elapsed * fp.spiralSpeed + fp.phase) * fp.spiralRadius;
+                fp.mesh.rotation.x += fp.rotSpeedX;
+                fp.mesh.rotation.y += fp.rotSpeedY;
+                fp.mesh.rotation.z += fp.rotSpeedZ;
+
+                if (fp.mesh.position.y < -10) {
+                    fp.mesh.position.y = 10;
+                    fp.baseX = (Math.random() - 0.5) * 24;
+                    fp.mesh.position.z = (Math.random() - 0.5) * 22;
+                }
+            }
+
+            // 2. Falling Heart Bokeh
+            if (heartGeo && heartPositions) {
+                const posArr = heartGeo.attributes.position.array;
+                for (let i = 0; i < heartSpeeds.length; i++) {
+                    const sp = heartSpeeds[i];
+                    posArr[i * 3 + 1] -= sp.y;
+                    posArr[i * 3] += Math.sin(elapsed * sp.swaySpeed + sp.sway) * 0.005 + breezeX * 0.7;
+                    if (posArr[i * 3 + 1] < -11) {
+                        posArr[i * 3 + 1] = 11;
+                        posArr[i * 3] = (Math.random() - 0.5) * 26;
+                        posArr[i * 3 + 2] = (Math.random() - 0.5) * 26;
+                    }
+                }
+                heartGeo.attributes.position.needsUpdate = true;
+            }
+
+            // 3. Falling Golden Stardust
+            if (stardustGeo && stardustPositions) {
+                const dArr = stardustGeo.attributes.position.array;
+                for (let i = 0; i < stardustSpeeds.length; i++) {
+                    const sp = stardustSpeeds[i];
+                    dArr[i * 3 + 1] -= sp.y;
+                    dArr[i * 3] += Math.cos(elapsed * sp.swaySpeed + sp.sway) * 0.004 + breezeX * 1.1;
+                    if (dArr[i * 3 + 1] < -11) {
+                        dArr[i * 3 + 1] = 11;
+                        dArr[i * 3] = (Math.random() - 0.5) * 24;
+                        dArr[i * 3 + 2] = (Math.random() - 0.5) * 24;
+                    }
+                }
+                stardustGeo.attributes.position.needsUpdate = true;
+                stardustMat.opacity = 0.65 + Math.sin(elapsed * 3.0) * 0.25;
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            if (!camera || !renderer) return;
+            const { w, h } = getViewportSize();
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+        });
+
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initThreeScene);
+        } else {
+            initThreeScene();
+        }
+    </script>
+</body>
+</html>
